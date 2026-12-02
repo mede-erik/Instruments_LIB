@@ -187,9 +187,30 @@ Connect a power source that suits the load, with current limited, only for the s
 3. `fetch_readings` returns the last scan: run it after `read_scan`.
 4. Switching calls (`close_channel`, `open_channels`) only with the signals disconnected.
 
-### Multimeter and switch unit
+### Multimeter
 
-Follow the same pattern: `test` first, then a measurement of a known source. These categories are not yet fully covered by the schema: report what is missing.
+Use a known source: a stable DC voltage (a battery or a reference), a resistor of known value, a frequency from a function generator. Never measure above the range of the instrument.
+
+1. `call identification_query`, `call error_query`, `call clear_status`, `test` (read-only).
+2. DC voltage: `call set_function function=DC_VOLTAGE`, `readback` it with `call query_function`, then `call set_range range=10`, `call set_auto_range state=true`, `call read_measurement`. Compare with the display of the instrument and with a second meter.
+3. The other functions the model has (`AC_VOLTAGE`, `DC_CURRENT`, `RESISTANCE_2W`, `RESISTANCE_4W`, `FREQUENCY`): the same three steps for each, with a source that suits it. A function the model does not have must answer `CALL-002`, not change the instrument.
+4. `plan set_function function=DC_VOLTAGE` shows the commands first (an older instrument such as the HP 3478A takes a letter code like `F1`: check it against its manual).
+5. Triggers and readings in memory (`set_trigger_source`, `call trigger_bus`, `call fetch_readings`) only after the single reading works.
+
+### Switch unit
+
+Follow the same pattern: `test` first, then open and close one channel with the signals disconnected. This category is not yet fully covered by the schema: report what is missing.
+
+### Network analyzer (VNA)
+
+Use short, good cables and a known device (a 50 ohm load, a short, an open, a cable of known length). The software calibration or the one in the instrument is used for the readings that are meant to be exact.
+
+1. `call identification_query`, `test` (read-only). A model driven by a driver (the LiteVNA) has no SCPI text: the driver answers the same calls.
+2. Sweep: `call set_frequency_sweep start_frequency=1e6 stop_frequency=100e6 points=201`, then `call run_sweep` and `call read_sparameters sparameters=S11`. With an open or a load on the port, `S11` must be near +1 (open) or near 0 (load) at low frequency. Optional calls: `set_sweep_type sweep_type=LOG` (`LINEAR` or `LOG`), `set_source_power`, `set_if_bandwidth`.
+3. Several parameters and ports: `call read_sparameters sparameters=S11,S21` with a thru between the ports; `S21` near 0 dB, and `S11` low.
+4. Calibration, through the tool: `calibrate` asks the kind (one port, transmission, two ports), the ports, the sweep and the kit, then what to connect, one standard at a time. After it, the same sweep reads the standards correctly (`S11` of the load below -40 dB). A model that calibrates inside the instrument keeps the calibration there and the tool says it is lost at power-off; a model that calibrates in software saves a record (`calibrate restore FILE` puts it back for the same sweep).
+5. Switch the correction off and on: `call set_correction_state state=false` and `state=true` change the reading by the correction.
+6. What was not tried is written down: two-port calibration, thru, a real kit with the values of its offsets (see section 9).
 
 ### Checking a translation
 
