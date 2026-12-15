@@ -21,6 +21,7 @@ The file `instruments_lib.json` is a single object with the key `instrument_libr
 | `function_generators_series` | Function generators | Digilent Analog Discovery 2 (generator), Rigol DG1022/DG1022A, Rigol DG1022Z/DG1032Z/DG1062Z, Agilent 33120A |
 | `rf_signal_generators_series` | RF signal generators | Keysight EXG N5171B/N5172B, Keysight MXG N5181B/N5182B |
 | `spectrum_analyzers_series` | Spectrum analyzers | Rigol DSA800, Rigol RSA3000, Siglent SSA3000X Plus |
+| `logic_analyzers_series` | Logic analyzers | WeAct Logic Analyzer V2, Digilent Analog Discovery 2 (digital inputs) |
 
 ```json
 {
@@ -35,7 +36,8 @@ The file `instruments_lib.json` is a single object with the key `instrument_libr
     "network_analyzers_series": [],
     "function_generators_series": [],
     "rf_signal_generators_series": [],
-    "spectrum_analyzers_series": []
+    "spectrum_analyzers_series": [],
+    "logic_analyzers_series": []
   }
 }
 ```
@@ -323,6 +325,7 @@ IDs follow `{TYPE}_{MANUFACTURER}_{MODEL}`:
 | Function generator | `FGEN_` | `FGEN_Digilent_AnalogDiscovery2`, `FGEN_Rigol_DG1022` |
 | RF signal generator | `RFGEN_` | `RFGEN_Keysight_N5172B` |
 | Spectrum analyzer | `SA_` | `SA_Rigol_DSA815` |
+| Logic analyzer | `LA_` | `LA_WeAct_LogicAnalyzerV2`, `LA_Digilent_AnalogDiscovery2` |
 
 ### Channel IDs
 
@@ -344,12 +347,13 @@ IDs follow `{TYPE}_{MANUFACTURER}_{MODEL}`:
 | Agilent 33120A (generator) | single channel | `CH1` |
 | Keysight EXG / MXG (RF signal generator) | single RF output (no channel parameter) | — |
 | Spectrum analyzers | one RF input; traces and markers are numbers (`trace_number`, `marker_number`) | `1` |
+| Logic analyzers | channel number from 1 (1 = D0 or DIO 0) | `1`..`16` |
 
 ## The `experimental` flag
 
 - Most models have `"experimental": true` = **not yet validated on real hardware** — the SCPI commands may differ from the manual. What "tested" means, who records it and when the flag changes: [TESTING.md](TESTING.md), section 9.
 - Models with `"experimental": false` are considered supported. `DL_Agilent_34970A` was tested over RS-232. `OSC_Siglent_SDS804X_HD`, `OSC_Siglent_SDS814X_HD` and `OSC_Siglent_SDS824X_HD` use the same SCPI command set; the SDS824X HD was tested on hardware, the other two were not tested individually.
-- The Analog Discovery 2 models (`OSC_Digilent_AnalogDiscovery2` and `FGEN_Digilent_AnalogDiscovery2`) are not experimental: the oscilloscope and the generator were tested on real hardware. **Only the oscilloscope and the function generator are supported**: the logic analyzer is not supported yet. When a logic analyzer library is written and tested, the flag goes back to `true` until that test is done.
+- The Analog Discovery 2 models (`OSC_Digilent_AnalogDiscovery2` and `FGEN_Digilent_AnalogDiscovery2`) are not experimental: the oscilloscope and the generator were tested on real hardware. The logic analyzer of the same device is a separate model, `LA_Digilent_AnalogDiscovery2` (category logic analyzers), and it is experimental until it is tested.
 - The Keysight EXG and MXG models (`RFGEN_Keysight_N5171B`, `N5172B`, `N5181B`, `N5182B`) are not experimental: they share one SCPI command set and the N5171B was tested on the real instrument (signal and modulation); the other three were not tried individually.
 - The Zenko `VNA_Zenko_LiteVNA67` is not experimental: it was tested on the real instrument through the whole library path (sweep, S11/S21, one-port calibration); the LiteVNA 62 and 64 entries are still experimental.
 - Every other model has `"experimental": true` (not yet validated on real hardware).
@@ -385,12 +389,14 @@ The columns: **Series** is the series (or the group of series) of the library; *
 | Chroma 6330A | — | none |
 | Keysight EL4900 | — | none |
 | Siglent SDL1000X | — | none |
-| Digilent Analog Discovery 2, scope (supported; no logic analyzer) | Analog Discovery 2 (USB) | real device through the WaveForms runtime, with the driver `ola/drivers/waveforms.py` called directly; the path from the library entry (`Instrument` → `driver_for`) is not yet tested |
+| Digilent Analog Discovery 2, scope (supported) | Analog Discovery 2 (USB) | real device through the WaveForms runtime, with the driver `ola/drivers/waveforms.py` called directly; the path from the library entry (`Instrument` → `driver_for`) is not yet tested |
 | Digilent Analog Discovery 2, generator (supported) | Analog Discovery 2 (USB) | real device: sine, square and triangle from 1 kHz to 1 MHz, amplitude, offset, W1 and W2 independent, out-of-range values refused |
 | Rigol DG1022 / DG1022A / DG1022Z / DG1032Z / DG1062Z | — | none |
 | Agilent 33120A | — | none |
 | Keysight EXG N5171B | N5171B | real instrument, from the remote control panel of the application: the signal (carrier, power, RF output) and the modulation worked as expected |
 | Rigol DSA800, RSA3000 and Siglent SSA3000X Plus (spectrum analyzers) | — | none (no instrument available) |
+| WeAct Logic Analyzer V2 | — | none (the instrument is ordered; the protocol comes from the open source host driver) |
+| Digilent Analog Discovery 2, logic analyzer | — | none (the device is the same as the scope and the generator; the DigitalIn part is not tested) |
 | Keysight EXG N5172B, MXG N5181B/N5182B | — | not tried individually: they share the command set of the N5171B (supported); carrier, output and AM/FM/PM/pulse on-off only |
 | Zenko LiteVNA 67 | LiteVNA 67 (USB, hardware 2, firmware 2.2) | real instrument through the whole library path: sweep, S11/S21, one-port calibration (open, short, load) and restore; not tested: two-port calibration, thru, calibrated S21, a real calibration kit |
 | Zenko LiteVNA 62 / 64 | — | none |

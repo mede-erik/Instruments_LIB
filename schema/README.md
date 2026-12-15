@@ -14,6 +14,7 @@ One file per instrument category. A schema file is the **contract** of that cate
 | `switch_unit.json` | `switch_units_series` |
 | `rf_signal_generator.json` | `rf_signal_generators_series` |
 | `spectrum_analyzer.json` | `spectrum_analyzers_series` |
+| `logic_analyzer.json` | `logic_analyzers_series` |
 
 More categories are added one at a time.
 
@@ -133,6 +134,7 @@ An entry of `interface.supported_connection_types` can list the transports the m
 | `raw_socket` | `port` (and `port_configurable: true` if the user can change it) |
 | `usbtmc` | - |
 | `dwf` | - (the Digilent WaveForms runtime, not VISA; address `DWF` for the first device or `DWF::<serial number>`; the model has `access: driver` and `driver_id: waveforms`) |
+| `usb` | `vendor_id`, `product_id` (hexadecimal text): the device is opened by the application driver on the USB bus (libusb), not through VISA; address `USB` for the first device found or `USB::<vid>::<pid>::<serial number>`; the model has `access: driver` (the WeAct Logic Analyzer V2, `driver_id: weact_la`) |
 | `serial` | `baud`, `data_bits`, `parity` (`N`/`E`/`O`), `stop_bits`, `flow_control` (`none`, `xon_xoff`, `rts_cts`, `dtr_dsr`), `write_termination`, `read_termination`; `factory_defaults: true` means the values are the manual's factory settings and the instrument's front-panel menu may differ (a project can override them per instrument) |
 
 Example (Siglent SDS HD, from its programming guide): `"transports": [{"kind": "vxi11"}, {"kind": "raw_socket", "port": 5025}]`. Models without `transports` are not specified yet: the software must not assume a transport for them.
