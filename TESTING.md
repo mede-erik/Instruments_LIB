@@ -224,7 +224,7 @@ Used by `LA_WeAct_LogicAnalyzerV2` and `LA_Digilent_AnalogDiscovery2`. Both are 
 3. A capture with no trigger: `call set_record_length value=10000`, `call start_capture`, wait for `call query_capture_state` = `DONE`, `call read_samples`. `points` must be 10000 words; `call read_channel_samples channel_number=1` has 0 and 1 only.
 4. Frequency: the square wave of 100 kHz on channel 1, sampled at 10 MHz, gives 100 samples per period (a tolerance of the reference clock).
 5. Channel mapping: one pin at a time driven high, the others low: only that bit of the words is set (channel 1 is bit 0). Then with `set_channel_state state=false` on a channel: its bit is 0.
-6. Trigger: `call set_trigger_condition channel_number=1 condition=RISING`, `call set_trigger_position value=1000`, capture. The rising edge is at sample 1000 of the record (pre-trigger samples before it). Try `FALLING`, `EITHER`, `HIGH` and `LOW`, and a second channel at the same time.
+6. Trigger: `call set_trigger_condition channel_number=1 condition=RISING`, `call set_trigger_position value=1000`, capture. The rising edge is at sample 1000 of the record (pre-trigger samples before it). Try `FALLING`, `EITHER`, `HIGH` and `LOW`, and a second channel at the same time (a level on one channel with an edge on another; on the Analog Discovery two edge channels are refused with `CALL-002`, because the device ORs them).
 7. The trigger never comes (a static signal): the capture stays `ARMED`; with `set_trigger_timeout value=0.5` it ends after 0.5 s; `stop_capture` ends an armed capture.
 8. Refusals: a record longer than the model can store, a channel above 16, a call the model does not have (`CALL-001`).
 

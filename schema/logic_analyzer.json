@@ -17,7 +17,7 @@
         "HIGH",
         "LOW"
       ],
-      "description": "what starts the capture on a channel: a rising, a falling or any edge, or a level (HIGH, LOW); NONE removes the channel from the trigger. With no channel in the trigger the capture starts at once (the record is filled from the start command). Several channels in the trigger are combined with AND on the models that can; a model that can use one trigger channel only does not handle the others (CALL-002)"
+      "description": "what starts the capture on a channel: a rising, a falling or any edge, or a level (HIGH, LOW); NONE removes the channel from the trigger. With no channel in the trigger the capture starts at once (the record is filled from the start command). The conditions of several channels are combined with AND (every one must hold at the same sample); a model that cannot do that for some combination does not handle it (CALL-002): the Analog Discovery combines any number of HIGH and LOW levels with ONE edge channel, because its detector ORs the edges of different channels"
     },
     "capture_state": {
       "kind": "enum",

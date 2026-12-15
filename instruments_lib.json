@@ -30217,7 +30217,7 @@
             }
           },
           "set_trigger_condition": {
-            "description": "FDwfDigitalInTriggerSet: the channel is added to (or removed from) the low, high, rising and falling masks; the trigger source is FDwfDigitalInTriggerSourceSet detector-digital-in when a channel is in the trigger, none otherwise; the masks of the channels are combined by the device (AND)",
+            "description": "FDwfDigitalInTriggerSet: the channel is added to (or removed from) the low, high, rising and falling masks; the trigger source is FDwfDigitalInTriggerSourceSet detector-digital-in when a channel is in the trigger, none otherwise. The reference manual gives the logic low AND high AND (rise OR fall): any number of HIGH and LOW levels and one edge channel are handled; edges on several channels would be an OR, so they are refused (CALL-002) when the capture starts",
             "driver": {
               "function": "logic_set_trigger_condition"
             },
