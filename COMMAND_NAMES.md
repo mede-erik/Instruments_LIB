@@ -40,6 +40,7 @@ Channel, range and value placeholders use the names `channel_number`, `channels`
 | Vector network analyzers | Zenko LiteVNA 62/64/67, Siglent VNA Series Programming Guide (SNA5000A, SNA5000X-E, SNA6000A, SHN900A), R&S ZNB and ZNL/ZNLE, ZVA/ZVB/ZVT and ZVL manuals | **provisional, experimental**: no VNA has been tested on a real instrument. The Agilent E506x/E507x user guides contain no SCPI command reference (it is in the separate Programmer's Guide), the HP 8700 quick reference is a scanned image, the HP 8753C uses HP-IB mnemonics and the Agilent 871x a different SCPI dialect: none of them is used yet |
 | Function generators | Digilent WaveForms SDK (Analog Discovery 2), Rigol DG1000 programming guide (DG1022, DG1022A), Rigol DG1000Z programming guide (DG1022Z, DG1032Z, DG1062Z), Agilent 33120A user's guide; read but without a command reference: FeelTech FY3200S user manual | Analog Discovery 2: supported, tested on hardware (sine, square, triangle, amplitude, offset, W1 and W2; the amplitude is peak-to-peak, the driver sends half of it). Rigol DG1022/DG1022A, DG1000Z and Agilent 33120A: **experimental**, not tested |
 | Spectrum analyzers | Rigol DSA800 programming guide (DSA815, DSA832, DSA875, with and without tracking generator), Rigol RSA3000 programming guide (RSA3030, RSA3045), Siglent SSA3000X Plus programming guide | **experimental**: no instrument tested. Only the swept analysis of the three series is covered: sweep, bandwidths, amplitude, traces and markers; no tracking generator, measurement functions, demodulation or real-time mode |
+| Logic analyzers | Digilent WaveForms SDK (Analog Discovery 2, DigitalIn); no manual for the WeAct Logic Analyzer V2: the protocol of its open source host driver, `docs/WeAct/LogicAnalyzerV2/PROTOCOL.md` | **experimental**: no instrument tested. One capture record (sample rate, length, trigger, start, read the 16-bit words); the WeAct trigger is done by the application on the stream |
 
 ## 3. Calls per category
 
@@ -990,6 +991,50 @@ Logical types:
 | `set_power_unit` | set | `unit` (power_unit) |  | unit of the amplitude axis, readings and reference level |
 
 <!-- END GENERATED spectrum_analyzers_series -->
+
+<!-- BEGIN GENERATED logic_analyzers_series -->
+### 3.11 Logic analyzers (`logic_analyzers_series`)
+
+Generated from `schema/logic_analyzer.json` — do not edit this section by hand. 12 mandatory and 6 optional calls.
+
+Logical calls of logic analyzers (USB devices driven by an application driver: WeAct Logic Analyzer V2, Digilent Analog Discovery 2 digital inputs). The capture is one record: configure the sample rate, the record length and the trigger, start the capture, wait for the state DONE, read the samples. Channels are numbered from 1 (channel 1 is D0 / DIO 0). The samples of a record are packed in 16-bit words, see read_samples.
+
+Logical types:
+
+* `bool`: true / false
+* `trigger_condition`: `NONE`, `RISING`, `FALLING`, `EITHER`, `HIGH`, `LOW`
+* `capture_state`: `IDLE`, `ARMED`, `TRIGGERED`, `DONE`, `OVERRUN`
+* `int_list`: list of integers (the samples of one channel: 0 or 1, in time order)
+
+**Mandatory**
+
+| Call | Kind | Arguments | Result | Description |
+|---|---|---|---|---|
+| `identification_query` | query |  | string | identification of the device: manufacturer, model and serial number (and the firmware version where the device gives it) |
+| `reset` | action |  |  | stop a running capture and restore the default settings (the default sample rate, record length, no trigger, all the channels enabled) |
+| `set_sample_rate` | set | `value` (float, Sa/s, 1..) |  | sample rate of the capture; a model uses the nearest rate it has not above the requested one, or refuses a rate outside its range (query_sample_rate gives the rate actually used) |
+| `query_sample_rate` | query |  | float, Sa/s | sample rate actually used |
+| `set_record_length` | set | `value` (int, points, 1..) |  | number of samples of one record (the pre-trigger samples included); a model with a limited buffer refuses a longer record |
+| `query_record_length` | query |  | int, points | number of samples of one record |
+| `set_trigger_condition` | set | `channel_number` (int, 1..)<br>`condition` (trigger_condition) |  | trigger condition of a channel (NONE removes it from the trigger) |
+| `set_trigger_position` | set | `value` (int, points, 0..) |  | number of samples of the record that come before the trigger (the pre-trigger samples); 0 puts the trigger at the start of the record |
+| `start_capture` | action |  |  | arm the capture (it starts at once if no channel is in the trigger); the call returns immediately, query_capture_state tells when the record is complete |
+| `stop_capture` | action |  |  | stop the capture that is running; the samples already stored can still be read where the model keeps them |
+| `query_capture_state` | query |  | capture_state | state of the capture |
+| `read_samples` | query |  | binary | the samples of the record, one 16-bit word per sample in time order, as bytes in little-endian order: bit 0 of a word is channel 1, bit 15 is channel 16; a bit of a channel that is not enabled is 0. The record has the length given by query_record_length |
+
+**Optional**
+
+| Call | Kind | Arguments | Result | Description |
+|---|---|---|---|---|
+| `read_channel_samples` | query | `channel_number` (int, 1..) | int_list | the samples of one channel of the record as a list of 0 and 1, in time order (the same data as read_samples) |
+| `set_channel_state` | set | `channel_number` (int, 1..)<br>`state` (bool) |  | enable or disable the capture of a channel; the models that capture 8 or 16 channels as a group use the highest enabled channel to choose the width |
+| `set_threshold` | set | `value` (float, V, 0..) |  | input logic threshold, the voltage above which an input reads 1 |
+| `query_threshold` | query |  | float, V | input logic threshold |
+| `set_trigger_timeout` | set | `value` (float, s, 0..) |  | time after which the capture starts without a trigger (0 = wait for ever) |
+| `query_maximum_sample_rate` | query |  | float, Sa/s | highest sample rate the device accepts with the current settings (the number of channels and the USB speed can change it) |
+
+<!-- END GENERATED logic_analyzers_series -->
 
 ## 4. Translation layer (arguments and answers)
 

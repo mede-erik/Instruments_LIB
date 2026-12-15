@@ -14,7 +14,21 @@ The version is the tag of the repository (`v1.0`, `v1.1`, ...). The application 
 
 Call names are never renamed inside a major version (see `COMMAND_NAMES.md`, section 1).
 
-## 1.0 (to be tagged)
+## 1.1 (unreleased)
+
+### Added
+
+- **Logic analyzers**: new category `logic_analyzers_series` with `schema/logic_analyzer.json` (12 mandatory and 6 optional calls: sample rate, record length, trigger, start/stop, state, samples as 16-bit words) and two models, both `"experimental": true`:
+  - `LA_Digilent_AnalogDiscovery2` (series `Digilent_AnalogDiscovery_Logic_Series`): the digital inputs of the Analog Discovery 2 through the WaveForms runtime (`DigitalIn`);
+  - `LA_WeAct_LogicAnalyzerV2` (series `WeAct_LogicAnalyzer_V2_Series`): WeAct Studio Logic Analyzer V2 (16 channels, up to 200 MHz) over USB, written from the protocol of its open source host driver (`docs/WeAct/LogicAnalyzerV2/PROTOCOL.md`).
+- New transport kind `usb` (`vendor_id`, `product_id`) in `schema/README.md`.
+- `TESTING.md`: checklist of the logic analyzers, with the throughput test of the WeAct (lossless capture up to 200 MHz).
+
+### Changed
+
+- The notes of `OSC_Digilent_AnalogDiscovery2` and `FGEN_Digilent_AnalogDiscovery2` no longer say that their flag goes back to `true`: the logic analyzer is a separate model. Their flags are not changed.
+
+## 1.0
 
 First release of the library.
 

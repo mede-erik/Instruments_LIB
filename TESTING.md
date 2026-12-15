@@ -212,6 +212,35 @@ Use short, good cables and a known device (a 50 ohm load, a short, an open, a ca
 5. Switch the correction off and on: `call set_correction_state state=false` and `state=true` change the reading by the correction.
 6. What was not tried is written down: two-port calibration, thru, a real kit with the values of its offsets (see section 9).
 
+### Logic analyzer
+
+Used by `LA_WeAct_LogicAnalyzerV2` and `LA_Digilent_AnalogDiscovery2`. Both are driver models: no SCPI text, the driver answers the logical calls. The tool (`python -m ola.tester`) is used as for the VNA. A **reference signal** is needed: the waveform generator of an Analog Discovery 2 (W1: square wave, a known frequency) or a microcontroller board that outputs a 16-bit counter on 16 pins, one bit per pin (bit 0 = pin 1). The counter makes lost samples visible: consecutive samples differ by exactly one count when the counter is clocked by the sample rate or a divisor of it.
+
+**A. Offline (no instrument).** The conformance check, `python3 -m pytest Tests`, and the driver tests of the application (a simulated device that gives a known pattern: the packing of the words, the trigger, the pre-trigger, the overrun).
+
+**B. Common checks (both models).**
+1. `call identification_query`, `call reset`, `call query_capture_state` (`IDLE`).
+2. `call set_sample_rate value=1e6`, `readback set_sample_rate`; a rate the model does not have is rounded down and `query_sample_rate` says which one; a rate below the lowest or above the highest is refused.
+3. A capture with no trigger: `call set_record_length value=10000`, `call start_capture`, wait for `call query_capture_state` = `DONE`, `call read_samples`. `points` must be 10000 words; `call read_channel_samples channel_number=1` has 0 and 1 only.
+4. Frequency: the square wave of 100 kHz on channel 1, sampled at 10 MHz, gives 100 samples per period (a tolerance of the reference clock).
+5. Channel mapping: one pin at a time driven high, the others low: only that bit of the words is set (channel 1 is bit 0). Then with `set_channel_state state=false` on a channel: its bit is 0.
+6. Trigger: `call set_trigger_condition channel_number=1 condition=RISING`, `call set_trigger_position value=1000`, capture. The rising edge is at sample 1000 of the record (pre-trigger samples before it). Try `FALLING`, `EITHER`, `HIGH` and `LOW`, and a second channel at the same time (a level on one channel with an edge on another; on the Analog Discovery two edge channels are refused with `CALL-002`, because the device ORs them).
+7. The trigger never comes (a static signal): the capture stays `ARMED`; with `set_trigger_timeout value=0.5` it ends after 0.5 s; `stop_capture` ends an armed capture.
+8. Refusals: a record longer than the model can store, a channel above 16, a call the model does not have (`CALL-001`).
+
+**C. Analog Discovery 2.** The checks of B, with the signal of the same device (W1 on DIO 0 with a wire) through the WaveForms runtime. Also: the buffer size (`query_record_length` after setting the largest record the model accepts), `query_maximum_sample_rate` (100 MHz expected), and the same capture through the application (`ProjectConnector`) as through the tool.
+
+**D. WeAct Logic Analyzer V2.** The checks of B, with the USB cable on a USB 3.0 port and then on a USB 2.0 port (or a hub). In addition:
+1. `identification_query`: the serial number starts with `b5`, the firmware and hardware versions are read.
+2. The 25 rates of USB 3 (and the 6 or 8 of USB 2): for each one a 16-bit counter capture of 1 million samples. The counter is incrementing by the same amount at every sample, with no jumps; the signal frequency measured in the record matches the rate.
+3. The order of the bytes and bits of the 16-bit samples (the counter shows it at once: low byte first and bit 0 = D0 are expected; write down what is found) and the 8-bit width (channels 1 to 8 only enabled).
+4. Threshold: `set_threshold` 0.60, 1.00 and 1.50 V with a signal of known amplitude and an adjustable level: the point where the input flips matches the setting.
+5. **Throughput (the hard part).** 16 channels at 200 MHz: records of 1, 10 and 60 seconds at the 25 rates, the counter with no jumps and the state never `OVERRUN`; at the rates where it fails, write down the highest rate that is lossless for 8 and for 16 channels, on USB 3 and on USB 2. Run it with nothing else using the USB controller (other devices on the same controller change the result). The report gives the computer, the USB controller and the CPU use during the capture.
+6. Stop and restart: `stop_capture` during a long capture, then a new capture right away; the unplug of the cable during a capture gives an error, not a hang.
+7. The key and the LED of the board are not used by the library.
+
+Report in the format of section 6. For the throughput the table "rate, channels, USB speed, seconds, lost samples" is the result that decides when the model stops being experimental (section 9): a model that is lossless only up to a lower rate may still be accepted, with the limit written in the README.
+
 ### Checking a translation
 
 When a call has a `map`, test **every** logical value in the schema, not only one: a missing or wrong value shows up as `CALL-002` (not handled) or as the wrong behaviour on the instrument. Use `plan NAME ...` to see the text sent, `readback` to see that the instrument holds the value, and compare with the front panel.
@@ -265,4 +294,4 @@ What was **not** tried is written, not hidden: the model keeps the flag at `fals
 
 **Who records it.** The owner of the instrument or the person who ran the test sends the report in the format of section 6. The maintainer decides, and the pull request that changes the flag contains: the model id, the firmware, the interface, the report (or a link to it) and the update of the "Tested models per series" table and of the list in the README section "The `experimental` flag" (`Tests/test_library_data.py` fails if the JSON and that list differ). A report from a test agent working for the maintainer is evidence, and the maintainer approves the change.
 
-**When the flag goes back to `true`.** If the scope of a model grows with calls that were not tested (a new function, for example the logic analyzer of the Analog Discovery 2), the flag returns to `true` until that part is tested.
+**When the flag goes back to `true`.** If the scope of a model grows with calls that were not tested (a new function added to a model that was already tested), the flag returns to `true` until that part is tested.

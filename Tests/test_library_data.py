@@ -33,7 +33,7 @@ STEP_OPS = {"write", "query", "read", "delay"}
 STEP_FIELDS = {"op", "text", "ms", "timeout_ms", "returns", "until", "when", "foreach"}
 GROUP_FIELDS = {"steps", "foreach", "when"}  # a group of steps repeated with foreach
 RETURNS = {"string", "float", "int", "binary"}
-TRANSPORT_KINDS = {"vxi11", "raw_socket", "usbtmc", "serial", "hislip", "gpib", "dwf"}
+TRANSPORT_KINDS = {"vxi11", "raw_socket", "usbtmc", "serial", "hislip", "gpib", "dwf", "usb"}
 FLOW_CONTROL = {"none", "xon_xoff", "rts_cts", "dtr_dsr"}
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
 
@@ -215,6 +215,9 @@ def test_interface_and_transports(model_id):
         for t in conn.get("transports") or []:
             kind = t.get("kind")
             assert kind in TRANSPORT_KINDS, kind
+            if kind == "usb":
+                for field in ("vendor_id", "product_id"):
+                    assert re.fullmatch(r"[0-9A-Fa-f]{4}", t.get(field, "")), field
             if kind == "raw_socket":
                 assert isinstance(t.get("port"), int) and 0 < t["port"] < 65536
             if kind == "serial":

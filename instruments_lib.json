@@ -14208,7 +14208,7 @@
                   "label": "Channel 2"
                 }
               ],
-              "notes": "Two analog inputs (the 1+/1- and 2+/2- pins). The ranges, the buffer sizes and the sample frequencies are read from the device (FDwfAnalogInChannelCount and the FDwfAnalogIn...Info functions); the reference manual gives no figure for a device. Supported: oscilloscope and function generator only. The logic analyzer (digital inputs) is not supported yet; the models will be marked experimental again when a logic analyzer is added and tested."
+              "notes": "Two analog inputs (the 1+/1- and 2+/2- pins). The ranges, the buffer sizes and the sample frequencies are read from the device (FDwfAnalogInChannelCount and the FDwfAnalogIn...Info functions); the reference manual gives no figure for a device. The digital inputs are the separate model LA_Digilent_AnalogDiscovery2 (category logic analyzers, experimental); this model covers the oscilloscope only."
             },
             "experimental": false
           }
@@ -26174,7 +26174,7 @@
             },
             "capabilities": {
               "number_of_channels": 2,
-              "notes": "Two analog outputs (W1 and W2). The ranges of frequency, amplitude and offset are read from the device (FDwfAnalogOutCount and the FDwfAnalogOutNode...Info functions); the reference manual gives no figure for a device. Supported: oscilloscope and function generator only. The logic analyzer (digital inputs) is not supported yet; the models will be marked experimental again when a logic analyzer is added and tested."
+              "notes": "Two analog outputs (W1 and W2). The ranges of frequency, amplitude and offset are read from the device (FDwfAnalogOutCount and the FDwfAnalogOutNode...Info functions); the reference manual gives no figure for a device. The digital inputs are the separate model LA_Digilent_AnalogDiscovery2 (category logic analyzers, experimental); this model covers the waveform generator only."
             },
             "experimental": false
           }
@@ -30160,6 +30160,521 @@
               "notes": "The commands are those of the swept spectrum analysis mode: the tracking generator, the EMI, the other measurement modes and the real-time analysis (the SSA3000X-R) are not covered. 4 traces and 8 markers. LAN socket port 5025. The guide's examples are those of a 3.2 GHz model; the SSA3015X Plus and SSA3021X Plus (1.5 and 2.1 GHz) use the same commands."
             },
             "scpi_commands": {},
+            "experimental": true
+          }
+        ]
+      }
+    ],
+    "logic_analyzers_series": [
+      {
+        "series_id": "Digilent_AnalogDiscovery_Logic_Series",
+        "series_name": "Digilent Analog Discovery USB instruments: logic analyzer (WaveForms SDK)",
+        "common_scpi_commands": {
+          "identification_query": {
+            "description": "the manufacturer, device name and serial number from the WaveForms enumeration (FDwfEnumDeviceName, FDwfEnumSN); there is no firmware field",
+            "driver": {
+              "function": "logic_identification_query"
+            }
+          },
+          "reset": {
+            "description": "FDwfDigitalInReset: every DigitalIn parameter back to its default (the AnalogIn and AnalogOut instruments of the device are not touched)",
+            "driver": {
+              "function": "logic_reset"
+            }
+          },
+          "set_sample_rate": {
+            "description": "the sample rate is the internal clock (FDwfDigitalInInternalClockInfo) divided by an integer divider (FDwfDigitalInDividerSet): the divider nearest to the request, not above the rate asked",
+            "driver": {
+              "function": "logic_set_sample_rate"
+            },
+            "parameters": {
+              "value": {
+                "type": "float"
+              }
+            }
+          },
+          "query_sample_rate": {
+            "description": "internal clock / FDwfDigitalInDividerGet",
+            "driver": {
+              "function": "logic_query_sample_rate"
+            }
+          },
+          "set_record_length": {
+            "description": "FDwfDigitalInBufferSizeSet, limited to FDwfDigitalInBufferSizeInfo; a longer record is refused",
+            "driver": {
+              "function": "logic_set_record_length"
+            },
+            "parameters": {
+              "value": {
+                "type": "int"
+              }
+            }
+          },
+          "query_record_length": {
+            "description": "FDwfDigitalInBufferSizeGet",
+            "driver": {
+              "function": "logic_query_record_length"
+            }
+          },
+          "set_trigger_condition": {
+            "description": "FDwfDigitalInTriggerSet: the channel is added to (or removed from) the low, high, rising and falling masks; the trigger source is FDwfDigitalInTriggerSourceSet detector-digital-in when a channel is in the trigger, none otherwise. The reference manual gives the logic low AND high AND (rise OR fall): any number of HIGH and LOW levels and one edge channel are handled; edges on several channels would be an OR, so they are refused (CALL-002) when the capture starts",
+            "driver": {
+              "function": "logic_set_trigger_condition"
+            },
+            "parameters": {
+              "channel_number": {
+                "type": "int"
+              },
+              "condition": {
+                "type": "trigger_condition",
+                "values": [
+                  "NONE",
+                  "RISING",
+                  "FALLING",
+                  "EITHER",
+                  "HIGH",
+                  "LOW"
+                ]
+              }
+            }
+          },
+          "set_trigger_position": {
+            "description": "FDwfDigitalInTriggerPositionSet with the number of samples after the trigger = record length - pre-trigger samples (the record is in acquisition mode single)",
+            "driver": {
+              "function": "logic_set_trigger_position"
+            },
+            "parameters": {
+              "value": {
+                "type": "int"
+              }
+            }
+          },
+          "start_capture": {
+            "description": "FDwfDigitalInConfigure with reconfigure and start, 16 bit sample format (FDwfDigitalInSampleFormatSet 16); the capture runs in the device buffer",
+            "driver": {
+              "function": "logic_start_capture"
+            }
+          },
+          "stop_capture": {
+            "description": "FDwfDigitalInConfigure with no reconfigure and no start (stops the acquisition); the samples in the buffer are read when the state is DONE",
+            "driver": {
+              "function": "logic_stop_capture"
+            }
+          },
+          "query_capture_state": {
+            "description": "FDwfDigitalInStatus: Armed and Prefill give ARMED, Triggered and Running give TRIGGERED, Done gives DONE, Ready and Config give IDLE",
+            "driver": {
+              "function": "logic_query_capture_state"
+            }
+          },
+          "read_samples": {
+            "description": "FDwfDigitalInStatusData after the state DONE: the record as 16-bit little-endian words, bit 0 = DIO 0, in time order starting at the first sample of the buffer",
+            "driver": {
+              "function": "logic_read_samples"
+            }
+          },
+          "read_channel_samples": {
+            "description": "the same record as the bits of one channel",
+            "driver": {
+              "function": "logic_read_channel_samples"
+            },
+            "parameters": {
+              "channel_number": {
+                "type": "int"
+              }
+            }
+          },
+          "set_channel_state": {
+            "description": "the channel is kept or cleared in the words returned by read_samples; the device always captures the 16 digital inputs",
+            "driver": {
+              "function": "logic_set_channel_state"
+            },
+            "parameters": {
+              "channel_number": {
+                "type": "int"
+              },
+              "state": {
+                "type": "bool"
+              }
+            }
+          },
+          "set_trigger_timeout": {
+            "description": "FDwfDigitalInTriggerAutoTimeoutSet (0 = wait for ever)",
+            "driver": {
+              "function": "logic_set_trigger_timeout"
+            },
+            "parameters": {
+              "value": {
+                "type": "float"
+              }
+            }
+          },
+          "query_maximum_sample_rate": {
+            "description": "FDwfDigitalInInternalClockInfo (divider 1)",
+            "driver": {
+              "function": "logic_query_maximum_sample_rate"
+            }
+          }
+        },
+        "models": [
+          {
+            "id": "LA_Digilent_AnalogDiscovery2",
+            "name": "Digilent Analog Discovery 2 (logic analyzer)",
+            "manufacturer": "Digilent",
+            "model": "Analog Discovery 2",
+            "documentation_path": "docs/Digilent/Analog_Discovery_Series/waveforms_sdk_reference_manual.pdf",
+            "access": "driver",
+            "driver_id": "waveforms",
+            "interface": {
+              "supported_connection_types": [
+                {
+                  "type": "WAVEFORMS",
+                  "address_format_example": "DWF::<serial number>",
+                  "notes": "USB, through the Digilent WaveForms runtime (the dwf library), not VISA. The address is DWF (the first device found) or DWF::<serial number> as FDwfEnumSN gives it, without the SN: prefix. The same device is also an oscilloscope and a waveform generator: here only its DigitalIn (logic analyzer) instrument.",
+                  "transports": [
+                    {
+                      "kind": "dwf"
+                    }
+                  ]
+                }
+              ]
+            },
+            "capabilities": {
+              "number_of_channels": 16,
+              "channels": [
+                {
+                  "channel_id": "1",
+                  "label": "DIO 0"
+                },
+                {
+                  "channel_id": "2",
+                  "label": "DIO 1"
+                },
+                {
+                  "channel_id": "3",
+                  "label": "DIO 2"
+                },
+                {
+                  "channel_id": "4",
+                  "label": "DIO 3"
+                },
+                {
+                  "channel_id": "5",
+                  "label": "DIO 4"
+                },
+                {
+                  "channel_id": "6",
+                  "label": "DIO 5"
+                },
+                {
+                  "channel_id": "7",
+                  "label": "DIO 6"
+                },
+                {
+                  "channel_id": "8",
+                  "label": "DIO 7"
+                },
+                {
+                  "channel_id": "9",
+                  "label": "DIO 8"
+                },
+                {
+                  "channel_id": "10",
+                  "label": "DIO 9"
+                },
+                {
+                  "channel_id": "11",
+                  "label": "DIO 10"
+                },
+                {
+                  "channel_id": "12",
+                  "label": "DIO 11"
+                },
+                {
+                  "channel_id": "13",
+                  "label": "DIO 12"
+                },
+                {
+                  "channel_id": "14",
+                  "label": "DIO 13"
+                },
+                {
+                  "channel_id": "15",
+                  "label": "DIO 14"
+                },
+                {
+                  "channel_id": "16",
+                  "label": "DIO 15"
+                }
+              ],
+              "notes": "16 digital inputs (DIO 0 to DIO 15), 3.3 V logic. The internal clock, the divider and the buffer size are read from the device (FDwfDigitalInInternalClockInfo, FDwfDigitalInBufferSizeInfo); the reference manual gives no figure for a device. The capture is a record in the device buffer (acquisition mode single), not a continuous stream. The input threshold is not set by the SDK: the call is not defined."
+            },
+            "experimental": true
+          }
+        ]
+      },
+      {
+        "series_id": "WeAct_LogicAnalyzer_V2_Series",
+        "series_name": "WeAct Studio Logic Analyzer V2 (USB, 16 channels, 200 MHz)",
+        "common_scpi_commands": {
+          "identification_query": {
+            "description": "manufacturer WeAct Studio, model Logic Analyzer V2, the USB serial number and the firmware and hardware versions (command 0xAC)",
+            "driver": {
+              "function": "identification_query"
+            }
+          },
+          "reset": {
+            "description": "stop the stream (0xA3), then the default settings in the driver: 200 MHz on USB 3 (the first rate of the USB 2 table otherwise), 16 channels, no trigger, 1,000,000 samples",
+            "driver": {
+              "function": "reset"
+            }
+          },
+          "set_sample_rate": {
+            "description": "one of the device rates (docs/WeAct/LogicAnalyzerV2/PROTOCOL.md): the highest rate not above the request; the index is sent with the width in command 0xA0 when the capture starts",
+            "driver": {
+              "function": "set_sample_rate"
+            },
+            "parameters": {
+              "value": {
+                "type": "float"
+              }
+            }
+          },
+          "query_sample_rate": {
+            "description": "the rate of the table entry in use",
+            "driver": {
+              "function": "query_sample_rate"
+            }
+          },
+          "set_record_length": {
+            "description": "the host counts the samples and stops the stream with 0xA3; limited by the memory of the computer (the driver refuses a record above its limit)",
+            "driver": {
+              "function": "set_record_length"
+            },
+            "parameters": {
+              "value": {
+                "type": "int"
+              }
+            }
+          },
+          "query_record_length": {
+            "description": "the length in samples set",
+            "driver": {
+              "function": "query_record_length"
+            }
+          },
+          "set_trigger_condition": {
+            "description": "software trigger: the host searches the stream for the condition (edge or level) of the channel; there is no trigger unit in the device",
+            "driver": {
+              "function": "set_trigger_condition"
+            },
+            "parameters": {
+              "channel_number": {
+                "type": "int"
+              },
+              "condition": {
+                "type": "trigger_condition",
+                "values": [
+                  "NONE",
+                  "RISING",
+                  "FALLING",
+                  "EITHER",
+                  "HIGH",
+                  "LOW"
+                ]
+              }
+            }
+          },
+          "set_trigger_position": {
+            "description": "software pre-trigger: the host keeps this number of samples before the trigger point",
+            "driver": {
+              "function": "set_trigger_position"
+            },
+            "parameters": {
+              "value": {
+                "type": "int"
+              }
+            }
+          },
+          "start_capture": {
+            "description": "command 0xA3, 0xA0 [width, rate index, 0], 0xA2; the driver then reads the stream on endpoint 0x82 with many transfers in flight",
+            "driver": {
+              "function": "start_capture"
+            }
+          },
+          "stop_capture": {
+            "description": "command 0xA3 and the end of the read",
+            "driver": {
+              "function": "stop_capture"
+            }
+          },
+          "query_capture_state": {
+            "description": "the state kept by the driver: ARMED until the trigger is found, TRIGGERED while the record is filled, DONE when it is complete, OVERRUN if the host lost data (no reply for 500 ms)",
+            "driver": {
+              "function": "query_capture_state"
+            }
+          },
+          "read_samples": {
+            "description": "the record as 16-bit little-endian words (the 8-bit stream is widened), bit 0 = D0; byte order and bit order of the 16-bit stream are unverified",
+            "driver": {
+              "function": "read_samples"
+            }
+          },
+          "read_channel_samples": {
+            "description": "the same record as the bits of one channel",
+            "driver": {
+              "function": "read_channel_samples"
+            },
+            "parameters": {
+              "channel_number": {
+                "type": "int"
+              }
+            }
+          },
+          "set_channel_state": {
+            "description": "the width sent in 0xA0 is 8 bit when only channels 1 to 8 are enabled, 16 bit otherwise (the device has no 2, 4 or 12 channel mode); the other bits are cleared in read_samples",
+            "driver": {
+              "function": "set_channel_state"
+            },
+            "parameters": {
+              "channel_number": {
+                "type": "int"
+              },
+              "state": {
+                "type": "bool"
+              }
+            }
+          },
+          "set_threshold": {
+            "description": "command 0xA1: value in V at the pin 0.60 to 1.50 V (steps of 0.05 V), see PROTOCOL.md for the code",
+            "driver": {
+              "function": "set_threshold"
+            },
+            "parameters": {
+              "value": {
+                "type": "float"
+              }
+            }
+          },
+          "query_threshold": {
+            "description": "the threshold set (the device only reports an unverified byte with 0xA5)",
+            "driver": {
+              "function": "query_threshold"
+            }
+          },
+          "set_trigger_timeout": {
+            "description": "software: the capture starts without a trigger after this time (0 = wait for ever)",
+            "driver": {
+              "function": "set_trigger_timeout"
+            },
+            "parameters": {
+              "value": {
+                "type": "float"
+              }
+            }
+          },
+          "query_maximum_sample_rate": {
+            "description": "200 MHz on USB 3 (from bcdUSB); 20 MHz at 16 channels or 40 MHz at 8 channels on USB 2",
+            "driver": {
+              "function": "query_maximum_sample_rate"
+            }
+          }
+        },
+        "models": [
+          {
+            "id": "LA_WeAct_LogicAnalyzerV2",
+            "name": "WeAct Studio Logic Analyzer V2",
+            "manufacturer": "WeAct Studio",
+            "model": "Logic Analyzer V2",
+            "documentation_path": "docs/WeAct/LogicAnalyzerV2/PROTOCOL.md",
+            "access": "driver",
+            "driver_id": "weact_la",
+            "interface": {
+              "supported_connection_types": [
+                {
+                  "type": "USB",
+                  "address_format_example": "USB::1A86::5537::<serial number>",
+                  "notes": "USB bulk transfers, no VISA and no serial port. The address is USB (the first device found) or USB::1A86::5537::<serial number>. The device is opened by the application driver (libusb); on Windows the WinUSB driver must be bound to it, on Linux a udev rule for 1A86:5537 is needed.",
+                  "transports": [
+                    {
+                      "kind": "usb",
+                      "vendor_id": "1A86",
+                      "product_id": "5537"
+                    }
+                  ]
+                }
+              ]
+            },
+            "capabilities": {
+              "number_of_channels": 16,
+              "channels": [
+                {
+                  "channel_id": "1",
+                  "label": "D0"
+                },
+                {
+                  "channel_id": "2",
+                  "label": "D1"
+                },
+                {
+                  "channel_id": "3",
+                  "label": "D2"
+                },
+                {
+                  "channel_id": "4",
+                  "label": "D3"
+                },
+                {
+                  "channel_id": "5",
+                  "label": "D4"
+                },
+                {
+                  "channel_id": "6",
+                  "label": "D5"
+                },
+                {
+                  "channel_id": "7",
+                  "label": "D6"
+                },
+                {
+                  "channel_id": "8",
+                  "label": "D7"
+                },
+                {
+                  "channel_id": "9",
+                  "label": "D8"
+                },
+                {
+                  "channel_id": "10",
+                  "label": "D9"
+                },
+                {
+                  "channel_id": "11",
+                  "label": "D10"
+                },
+                {
+                  "channel_id": "12",
+                  "label": "D11"
+                },
+                {
+                  "channel_id": "13",
+                  "label": "D12"
+                },
+                {
+                  "channel_id": "14",
+                  "label": "D13"
+                },
+                {
+                  "channel_id": "15",
+                  "label": "D14"
+                },
+                {
+                  "channel_id": "16",
+                  "label": "D15"
+                }
+              ],
+              "notes": "16 channels D0 to D15, 8 or 16 captured as a group. 4 to 200 MHz in 25 steps on USB 3; 4 to 20 MHz (16 channels) or 4 to 40 MHz (8 channels) on USB 2. Input 1.0 to 3.3 V, threshold 0.60 to 1.50 V. The trigger is done by the application on the stream (no trigger unit). There is no manual: the protocol is the one of the open source host driver, see docs/WeAct/LogicAnalyzerV2/PROTOCOL.md. 16 channels at 200 MHz need 400 MB/s from the USB link: the application driver reads the stream with a native capture core."
+            },
             "experimental": true
           }
         ]

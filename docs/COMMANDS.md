@@ -46,6 +46,8 @@ The software that uses this library must call the instruments through these name
 | Rigol DSA800 | Rigol_DSA800_Series | Spectrum analyzers (`spectrum_analyzers_series`) |
 | Rigol RSA3000 | Rigol_RSA3000_Series | Spectrum analyzers |
 | Siglent SSA3000X Plus | Siglent_SSA3000X_Plus_Series | Spectrum analyzers |
+| AD2 logic analyzer | Digilent_AnalogDiscovery_Logic_Series | Logic analyzers (`logic_analyzers_series`) |
+| WeAct Logic Analyzer V2 | WeAct_LogicAnalyzer_V2_Series | Logic analyzers |
 | Keysight MXG | Keysight_MXG_Series | RF signal generators |
 | LiteVNA | Zenko_LiteVNA_Series | Network analyzers (`network_analyzers_series`) |
 | Sig. SNA | Siglent_SNA_Series | Network analyzers |
@@ -388,6 +390,23 @@ The logical calls are in [COMMAND_NAMES.md](../COMMAND_NAMES.md), section 3.10, 
 | `error_query` | `:SYSTem:ERRor?` | the same | not documented: not available |
 
 `read_trace` returns the points as a list of numbers: the Rigol analyzers put a definite length block header in front of them, which the application's parser `spectrum_trace_ascii` drops. The reference level, the marker amplitude and the trace are in the current amplitude unit (dBm by default, `set_power_unit`). The tracking generator, the measurement functions (channel power, occupied bandwidth, ...), the demodulation and the real-time mode of the RSA3000 and of the SSA3000X-R are not covered. All the models are experimental.
+
+## Logic analyzers (LA)
+
+The logical calls are in [COMMAND_NAMES.md](../COMMAND_NAMES.md), section 3.11, generated from `schema/logic_analyzer.json`. Both models are driven by an application driver (`access: driver`): there is no SCPI text. A capture is one record: `set_sample_rate`, `set_record_length`, `set_trigger_condition` and `set_trigger_position`, then `start_capture`, wait for `query_capture_state` = `DONE` and `read_samples` (16-bit little-endian words, bit 0 = channel 1) or `read_channel_samples`.
+
+| Call | Digilent Analog Discovery 2 (WaveForms `DigitalIn`) | WeAct Logic Analyzer V2 (USB protocol) |
+|---|---|---|
+| `identification_query` | `FDwfEnumDeviceName`, `FDwfEnumSN` | USB serial number, command `0xAC` (versions) |
+| `reset` | `FDwfDigitalInReset` | `0xA3` and the default settings of the driver |
+| `set_sample_rate`, `query_sample_rate` | internal clock / `FDwfDigitalInDividerSet` | rate index of the table (4 to 200 MHz, 25 steps on USB 3) in `0xA0` |
+| `set_record_length` | `FDwfDigitalInBufferSizeSet` | counted by the host; the stream is stopped with `0xA3` |
+| `set_trigger_condition`, `set_trigger_position` | `FDwfDigitalInTriggerSet`, `FDwfDigitalInTriggerPositionSet` | software trigger and pre-trigger in the driver |
+| `start_capture`, `stop_capture` | `FDwfDigitalInConfigure` | `0xA2` / `0xA3` |
+| `set_threshold` | not defined (no threshold in the SDK) | `0xA1`, 0.60 to 1.50 V |
+| `set_channel_state` | masks the bits of the words | width 8 or 16 bit in `0xA0` |
+
+The WeAct device has no manual: its protocol is the one of the open source host driver (`docs/WeAct/LogicAnalyzerV2/PROTOCOL.md`), with the unverified points listed there. Its stream (up to 400 MB/s) is read by a native capture core of the application, not by the Python driver. Both models are experimental.
 
 ## Network analyzers (VNA)
 

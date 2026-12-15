@@ -35,6 +35,7 @@ TITLES = {
     "function_generators_series": "Function generators",
     "rf_signal_generators_series": "RF signal generators",
     "spectrum_analyzers_series": "Spectrum analyzers",
+    "logic_analyzers_series": "Logic analyzers",
 }
 
 
@@ -49,6 +50,7 @@ NUMBERS = {
     "function_generators_series": "3.8",
     "rf_signal_generators_series": "3.9",
     "spectrum_analyzers_series": "3.10",
+    "logic_analyzers_series": "3.11",
 }
 
 

@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "category": "logic_analyzers_series",
+  "description": "Logical calls of logic analyzers (USB devices driven by an application driver: WeAct Logic Analyzer V2, Digilent Analog Discovery 2 digital inputs). The capture is one record: configure the sample rate, the record length and the trigger, start the capture, wait for the state DONE, read the samples. Channels are numbered from 1 (channel 1 is D0 / DIO 0). The samples of a record are packed in 16-bit words, see read_samples.",
+  "types": {
+    "bool": {
+      "kind": "bool",
+      "description": "true/false"
+    },
+    "trigger_condition": {
+      "kind": "enum",
+      "values": [
+        "NONE",
+        "RISING",
+        "FALLING",
+        "EITHER",
+        "HIGH",
+        "LOW"
+      ],
+      "description": "what starts the capture on a channel: a rising, a falling or any edge, or a level (HIGH, LOW); NONE removes the channel from the trigger. With no channel in the trigger the capture starts at once (the record is filled from the start command). The conditions of several channels are combined with AND (every one must hold at the same sample); a model that cannot do that for some combination does not handle it (CALL-002): the Analog Discovery combines any number of HIGH and LOW levels with ONE edge channel, because its detector ORs the edges of different channels"
+    },
+    "capture_state": {
+      "kind": "enum",
+      "values": [
+        "IDLE",
+        "ARMED",
+        "TRIGGERED",
+        "DONE",
+        "OVERRUN"
+      ],
+      "description": "IDLE: no capture started; ARMED: waiting for the trigger (the pre-trigger part is being filled); TRIGGERED: the trigger was found, the rest of the record is being filled; DONE: the record is complete and can be read; OVERRUN: the capture was stopped because samples were lost (the host did not read them fast enough)"
+    },
+    "int_list": {
+      "kind": "list",
+      "item": "int",
+      "description": "list of integers (the samples of one channel: 0 or 1, in time order)"
+    }
+  },
+  "calls": {
+    "identification_query": {
+      "requirement": "mandatory",
+      "kind": "query",
+      "description": "identification of the device: manufacturer, model and serial number (and the firmware version where the device gives it)",
+      "result": {
+        "type": "string"
+      }
+    },
+    "reset": {
+      "requirement": "mandatory",
+      "kind": "action",
+      "description": "stop a running capture and restore the default settings (the default sample rate, record length, no trigger, all the channels enabled)"
+    },
+    "set_sample_rate": {
+      "requirement": "mandatory",
+      "kind": "set",
+      "description": "sample rate of the capture; a model uses the nearest rate it has not above the requested one, or refuses a rate outside its range (query_sample_rate gives the rate actually used)",
+      "args": {
+        "value": {
+          "type": "float",
+          "unit": "Sa/s",
+          "min": 1
+        }
+      }
+    },
+    "query_sample_rate": {
+      "requirement": "mandatory",
+      "kind": "query",
+      "description": "sample rate actually used",
+      "result": {
+        "type": "float",
+        "unit": "Sa/s"
+      }
+    },
+    "set_record_length": {
+      "requirement": "mandatory",
+      "kind": "set",
+      "description": "number of samples of one record (the pre-trigger samples included); a model with a limited buffer refuses a longer record",
+      "args": {
+        "value": {
+          "type": "int",
+          "unit": "points",
+          "min": 1
+        }
+      }
+    },
+    "query_record_length": {
+      "requirement": "mandatory",
+      "kind": "query",
+      "description": "number of samples of one record",
+      "result": {
+        "type": "int",
+        "unit": "points"
+      }
+    },
+    "set_trigger_condition": {
+      "requirement": "mandatory",
+      "kind": "set",
+      "description": "trigger condition of a channel (NONE removes it from the trigger)",
+      "args": {
+        "channel_number": {
+          "type": "int",
+          "min": 1,
+          "description": "channel number (1-based: 1 is D0 / DIO 0)"
+        },
+        "condition": {
+          "type": "trigger_condition"
+        }
+      }
+    },
+    "set_trigger_position": {
+      "requirement": "mandatory",
+      "kind": "set",
+      "description": "number of samples of the record that come before the trigger (the pre-trigger samples); 0 puts the trigger at the start of the record",
+      "args": {
+        "value": {
+          "type": "int",
+          "unit": "points",
+          "min": 0
+        }
+      }
+    },
+    "start_capture": {
+      "requirement": "mandatory",
+      "kind": "action",
+      "description": "arm the capture (it starts at once if no channel is in the trigger); the call returns immediately, query_capture_state tells when the record is complete"
+    },
+    "stop_capture": {
+      "requirement": "mandatory",
+      "kind": "action",
+      "description": "stop the capture that is running; the samples already stored can still be read where the model keeps them"
+    },
+    "query_capture_state": {
+      "requirement": "mandatory",
+      "kind": "query",
+      "description": "state of the capture",
+      "result": {
+        "type": "capture_state"
+      }
+    },
+    "read_samples": {
+      "requirement": "mandatory",
+      "kind": "query",
+      "description": "the samples of the record, one 16-bit word per sample in time order, as bytes in little-endian order: bit 0 of a word is channel 1, bit 15 is channel 16; a bit of a channel that is not enabled is 0. The record has the length given by query_record_length",
+      "result": {
+        "type": "binary"
+      }
+    },
+    "read_channel_samples": {
+      "requirement": "optional",
+      "kind": "query",
+      "description": "the samples of one channel of the record as a list of 0 and 1, in time order (the same data as read_samples)",
+      "args": {
+        "channel_number": {
+          "type": "int",
+          "min": 1,
+          "description": "channel number (1-based: 1 is D0 / DIO 0)"
+        }
+      },
+      "result": {
+        "type": "int_list"
+      }
+    },
+    "set_channel_state": {
+      "requirement": "optional",
+      "kind": "set",
+      "description": "enable or disable the capture of a channel; the models that capture 8 or 16 channels as a group use the highest enabled channel to choose the width",
+      "args": {
+        "channel_number": {
+          "type": "int",
+          "min": 1,
+          "description": "channel number (1-based: 1 is D0 / DIO 0)"
+        },
+        "state": {
+          "type": "bool"
+        }
+      }
+    },
+    "set_threshold": {
+      "requirement": "optional",
+      "kind": "set",
+      "description": "input logic threshold, the voltage above which an input reads 1",
+      "args": {
+        "value": {
+          "type": "float",
+          "unit": "V",
+          "min": 0
+        }
+      }
+    },
+    "query_threshold": {
+      "requirement": "optional",
+      "kind": "query",
+      "description": "input logic threshold",
+      "result": {
+        "type": "float",
+        "unit": "V"
+      }
+    },
+    "set_trigger_timeout": {
+      "requirement": "optional",
+      "kind": "set",
+      "description": "time after which the capture starts without a trigger (0 = wait for ever)",
+      "args": {
+        "value": {
+          "type": "float",
+          "unit": "s",
+          "min": 0
+        }
+      }
+    },
+    "query_maximum_sample_rate": {
+      "requirement": "optional",
+      "kind": "query",
+      "description": "highest sample rate the device accepts with the current settings (the number of channels and the USB speed can change it)",
+      "result": {
+        "type": "float",
+        "unit": "Sa/s"
+      }
+    }
+  }
+}
