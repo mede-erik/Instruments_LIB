@@ -38,7 +38,7 @@ Reply (device to host): `[cmd | 0x10, len, status, payload...]`. `len` counts th
 | `0xA2` | none | none | start the stream |
 | `0xA3` | none | none | stop the stream (also the abort) |
 | `0xA4` | none | `0xB4: [width, rate_index, key_count]` | read the parameters (two bytes on firmware 0.1) |
-| `0xA5` | none | `0xB5: 1 byte` | read the input level (meaning of the byte **unverified**) |
+| `0xA5` | none | `0xB5: 1 byte` | read back the threshold level (one byte; the vendor driver only logs it) |
 | `0xAC` | none | `0xBC: [firmware, hardware]` | versions; firmware >= 2 has the key and the LED |
 | `0xAF` | `[percent]` | `0xBF` | LED brightness 0 to 100 (firmware >= 2) |
 
@@ -54,8 +54,15 @@ Start sequence: read and drop stale replies on `0x81`; `0xA3`; `0xA0`; `0xA2`; r
 | 2 | 16 bit | 20, 16, 12, 8, 6, 4 |
 | 2 | 8 bit | 40, 30, 20, 16, 12, 8, 6, 4 |
 
-The USB speed is read from `bcdUSB` of the device descriptor (3.0 or higher is USB 3). The mapping between the index and the clock, and the bit order of the 16-bit samples (low byte first, bit 0 = D0) are **unverified**.
+The USB speed is read from `bcdUSB` of the device descriptor (3.0 or higher is USB 3). The vendor driver passes the stream to the host as words of 1 byte (8 channels) or 2 bytes (16 channels), little endian, bit 0 = D0; it drops a trailing partial sample.
 
 ## Data rate
 
-16 channels at 200 MHz are 400 MB/s, close to what a USB 3.0 bulk pipe can carry; whether the firmware sustains it is **unverified**. See the throughput tests in `TESTING.md`.
+16 channels at 200 MHz are 400 MB/s, close to what a USB 3.0 bulk pipe can carry; a 1 s capture at 200 MS/s on 16 channels completed (see the measurements below); 60 s captures are **unverified**. See the throughput tests in `TESTING.md`.
+
+## Measured on the instrument (b5 serial, firmware 2, USB 3)
+
+- **Stale burst.** After a stop the device keeps one burst of 16 kB (8192 16-bit samples) on the stream endpoint and sends it at the start of the next capture, at the old sample rate. The driver reads and drops it, while the device is stopped, until 30 ms of silence. The vendor host driver only clears its own buffers, so it should show the same effect.
+- **Threshold floor.** The input threshold does not go below about 1.2 V: settings of 0.6 to 1.0 V all switch at 1.1 to 1.2 V.
+- **Throughput.** 16 channels, 1 s at 200 MS/s completes in 1.02 s.
+
