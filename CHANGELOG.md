@@ -22,10 +22,16 @@ Call names are never renamed inside a major version (see `COMMAND_NAMES.md`, sec
   - `LA_Digilent_AnalogDiscovery2` (series `Digilent_AnalogDiscovery_Logic_Series`): the digital inputs of the Analog Discovery 2 through the WaveForms runtime (`DigitalIn`);
   - `LA_WeAct_LogicAnalyzerV2` (series `WeAct_LogicAnalyzer_V2_Series`): WeAct Studio Logic Analyzer V2 (16 channels, up to 200 MHz) over USB, written from the protocol of its open source host driver (`docs/WeAct/LogicAnalyzerV2/PROTOCOL.md`).
 - New transport kind `usb` (`vendor_id`, `product_id`) in `schema/README.md`.
+- **LAN protocols** (`transports` of the `LXI` connections), from the manuals in `docs/`; none was tried on the instruments:
+  - `hislip`: R&S ZNB, ZNL and ZNLE, Keysight DAQ970A and DAQ973A;
+  - `raw_socket`: R&S ZNL/ZNLE, Keysight DAQ970A/DAQ973A, 34972A and EL4913A, R&S HMP4040 (port 5025), TDK-Lambda GEN (port 8003);
+  - `vxi11`: the same models except the 34972A, whose manual does not name it, and Keysight E36312A/E36313A and Siglent SDL1030X-E.
+- `schema/README.md`: the transport kind `hislip`, already accepted by the tests, is documented.
 - `TESTING.md`: checklist of the logic analyzers, with the throughput test of the WeAct (lossless capture up to 200 MHz).
 
 ### Changed
 
+- `LXI raw socket` connections (GW Instek GDS-1000B, Siglent SNA/SHN) have a complete VISA address as example, `TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET`, instead of the bare IP address.
 - The notes of `OSC_Digilent_AnalogDiscovery2` and `FGEN_Digilent_AnalogDiscovery2` no longer say that their flag goes back to `true`: the logic analyzer is a separate model. Their flags are not changed.
 
 ## 1.0

@@ -101,6 +101,7 @@ Defines the supported communication protocols. Each connection type is an object
 | `type` | Protocol: `LXI`, `USB-TMC`, `SERIAL`, `GPIB` |
 | `visa_resource_id_template` | VISA identification template |
 | `address_format_example` | Example of the pyvisa connection string |
+| `transports` | Optional: the protocols of the connection that the manual documents (for `LXI`: `vxi11`, `hislip`, `raw_socket` with its port), see `schema/README.md` |
 
 ```json
 "interface": {
