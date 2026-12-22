@@ -1804,11 +1804,9 @@
                   "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR",
                   "transports": [
                     {
-                      "kind": "vxi11"
-                    },
-                    {
                       "kind": "raw_socket",
-                      "port": 5025
+                      "port": 5025,
+                      "port_configurable": true
                     }
                   ]
                 },
@@ -11452,6 +11450,9 @@
                   "visa_resource_id_template": "LXI_OSC_{unique_id}",
                   "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR",
                   "transports": [
+                    {
+                      "kind": "vxi11"
+                    },
                     {
                       "kind": "raw_socket",
                       "port": 4000,

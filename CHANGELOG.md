@@ -24,8 +24,8 @@ Call names are never renamed inside a major version (see `COMMAND_NAMES.md`, sec
 - New transport kind `usb` (`vendor_id`, `product_id`) in `schema/README.md`.
 - **LAN protocols** (`transports` of the `LXI` connections), from the manuals in `docs/`; none was tried on the instruments:
   - `hislip`: R&S ZNB, ZNL and ZNLE, Keysight DAQ970A and DAQ973A;
-  - `raw_socket`: R&S ZNL/ZNLE, Keysight DAQ970A/DAQ973A, 34972A and EL4913A, R&S HMP4040 (port 5025), TDK-Lambda GEN (port 8003);
-  - `vxi11`: the same models except the 34972A, whose manual does not name it, and Keysight E36312A/E36313A and Siglent SDL1030X-E.
+  - `raw_socket`: R&S ZNL/ZNLE, Keysight DAQ970A/DAQ973A, 34972A and EL4913A, R&S HMP4040 (port 5025, which the user can change), TDK-Lambda GEN (port 8003);
+  - `vxi11`: the same models except the 34972A and the HMP4040, whose manuals do not name it (the one of the HMP only shows an `inst0` address of another model), and Keysight E36312A/E36313A, Siglent SDL1030X-E and Tektronix MSO58LP. For the E36312A/E36313A and the EL4913A the manual names VXI-11 only in its error messages.
 - `schema/README.md`: the transport kind `hislip`, already accepted by the tests, is documented.
 - `TESTING.md`: checklist of the logic analyzers, with the throughput test of the WeAct (lossless capture up to 200 MHz).
 
