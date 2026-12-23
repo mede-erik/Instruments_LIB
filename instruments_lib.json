@@ -1060,7 +1060,12 @@
             "interface": {
               "supported_connection_types": [
                 {
-                  "type": "LXI"
+                  "type": "LXI",
+                  "transports": [
+                    {
+                      "kind": "vxi11"
+                    }
+                  ]
                 },
                 {
                   "type": "USB-TMC"
@@ -1123,7 +1128,12 @@
             "interface": {
               "supported_connection_types": [
                 {
-                  "type": "LXI"
+                  "type": "LXI",
+                  "transports": [
+                    {
+                      "kind": "vxi11"
+                    }
+                  ]
                 },
                 {
                   "type": "USB-TMC"
@@ -1394,7 +1404,16 @@
                 {
                   "type": "LXI",
                   "visa_resource_id_template": "LXI_PSU_{unique_id}",
-                  "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR"
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR",
+                  "transports": [
+                    {
+                      "kind": "vxi11"
+                    },
+                    {
+                      "kind": "raw_socket",
+                      "port": 8003
+                    }
+                  ]
                 },
                 {
                   "type": "USB-TMC",
@@ -1440,7 +1459,16 @@
                 {
                   "type": "LXI",
                   "visa_resource_id_template": "LXI_PSU_{unique_id}",
-                  "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR"
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR",
+                  "transports": [
+                    {
+                      "kind": "vxi11"
+                    },
+                    {
+                      "kind": "raw_socket",
+                      "port": 8003
+                    }
+                  ]
                 },
                 {
                   "type": "USB-TMC",
@@ -1486,7 +1514,16 @@
                 {
                   "type": "LXI",
                   "visa_resource_id_template": "LXI_PSU_{unique_id}",
-                  "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR"
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR",
+                  "transports": [
+                    {
+                      "kind": "vxi11"
+                    },
+                    {
+                      "kind": "raw_socket",
+                      "port": 8003
+                    }
+                  ]
                 },
                 {
                   "type": "USB-TMC",
@@ -1764,7 +1801,14 @@
                 {
                   "type": "LXI",
                   "visa_resource_id_template": "LXI_PSU_{unique_id}",
-                  "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR"
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR",
+                  "transports": [
+                    {
+                      "kind": "raw_socket",
+                      "port": 5025,
+                      "port_configurable": true
+                    }
+                  ]
                 },
                 {
                   "type": "USB-TMC",
@@ -7060,7 +7104,13 @@
                 {
                   "type": "LXI",
                   "visa_resource_id_template": "LXI_DL_{unique_id}",
-                  "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR"
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR",
+                  "transports": [
+                    {
+                      "kind": "raw_socket",
+                      "port": 5025
+                    }
+                  ]
                 }
               ]
             },
@@ -8962,7 +9012,19 @@
                 {
                   "type": "LXI",
                   "visa_resource_id_template": "LXI_DL_{unique_id}",
-                  "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR"
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR",
+                  "transports": [
+                    {
+                      "kind": "vxi11"
+                    },
+                    {
+                      "kind": "hislip"
+                    },
+                    {
+                      "kind": "raw_socket",
+                      "port": 5025
+                    }
+                  ]
                 },
                 {
                   "type": "USB-TMC",
@@ -9003,7 +9065,19 @@
                 {
                   "type": "LXI",
                   "visa_resource_id_template": "LXI_DL_{unique_id}",
-                  "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR"
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR",
+                  "transports": [
+                    {
+                      "kind": "vxi11"
+                    },
+                    {
+                      "kind": "hislip"
+                    },
+                    {
+                      "kind": "raw_socket",
+                      "port": 5025
+                    }
+                  ]
                 },
                 {
                   "type": "USB-TMC",
@@ -11376,6 +11450,9 @@
                   "visa_resource_id_template": "LXI_OSC_{unique_id}",
                   "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR",
                   "transports": [
+                    {
+                      "kind": "vxi11"
+                    },
                     {
                       "kind": "raw_socket",
                       "port": 4000,
@@ -17462,7 +17539,7 @@
               "supported_connection_types": [
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}"
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET"
                 },
                 {
                   "type": "SERIAL",
@@ -17502,7 +17579,7 @@
               "supported_connection_types": [
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}"
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET"
                 },
                 {
                   "type": "SERIAL",
@@ -17542,7 +17619,7 @@
               "supported_connection_types": [
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}"
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET"
                 },
                 {
                   "type": "SERIAL",
@@ -17582,7 +17659,7 @@
               "supported_connection_types": [
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}"
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET"
                 },
                 {
                   "type": "SERIAL",
@@ -17630,7 +17707,7 @@
               "supported_connection_types": [
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}"
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET"
                 },
                 {
                   "type": "SERIAL",
@@ -17678,7 +17755,7 @@
               "supported_connection_types": [
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}"
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET"
                 },
                 {
                   "type": "SERIAL",
@@ -18642,7 +18719,16 @@
                 {
                   "type": "LXI",
                   "visa_resource_id_template": "LXI_EL_{unique_id}",
-                  "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR"
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR",
+                  "transports": [
+                    {
+                      "kind": "vxi11"
+                    },
+                    {
+                      "kind": "raw_socket",
+                      "port": 5025
+                    }
+                  ]
                 },
                 {
                   "type": "USB-TMC",
@@ -19171,7 +19257,12 @@
                 {
                   "type": "LXI",
                   "visa_resource_id_template": "LXI_EL_{unique_id}",
-                  "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR"
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::inst0::INSTR",
+                  "transports": [
+                    {
+                      "kind": "vxi11"
+                    }
+                  ]
                 },
                 {
                   "type": "SERIAL",
@@ -22435,7 +22526,7 @@
                 },
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}",
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET",
                   "transports": [
                     {
                       "kind": "raw_socket",
@@ -22499,7 +22590,7 @@
                 },
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}",
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET",
                   "transports": [
                     {
                       "kind": "raw_socket",
@@ -22563,7 +22654,7 @@
                 },
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}",
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET",
                   "transports": [
                     {
                       "kind": "raw_socket",
@@ -22627,7 +22718,7 @@
                 },
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}",
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET",
                   "transports": [
                     {
                       "kind": "raw_socket",
@@ -22691,7 +22782,7 @@
                 },
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}",
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET",
                   "transports": [
                     {
                       "kind": "raw_socket",
@@ -22755,7 +22846,7 @@
                 },
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}",
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET",
                   "transports": [
                     {
                       "kind": "raw_socket",
@@ -22819,7 +22910,7 @@
                 },
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}",
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET",
                   "transports": [
                     {
                       "kind": "raw_socket",
@@ -22883,7 +22974,7 @@
                 },
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}",
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET",
                   "transports": [
                     {
                       "kind": "raw_socket",
@@ -22947,7 +23038,7 @@
                 },
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}",
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET",
                   "transports": [
                     {
                       "kind": "raw_socket",
@@ -23011,7 +23102,7 @@
                 },
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}",
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET",
                   "transports": [
                     {
                       "kind": "raw_socket",
@@ -23075,7 +23166,7 @@
                 },
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}",
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET",
                   "transports": [
                     {
                       "kind": "raw_socket",
@@ -23139,7 +23230,7 @@
                 },
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}",
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET",
                   "transports": [
                     {
                       "kind": "raw_socket",
@@ -23203,7 +23294,7 @@
                 },
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}",
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET",
                   "transports": [
                     {
                       "kind": "raw_socket",
@@ -23267,7 +23358,7 @@
                 },
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}",
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET",
                   "transports": [
                     {
                       "kind": "raw_socket",
@@ -23331,7 +23422,7 @@
                 },
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}",
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET",
                   "transports": [
                     {
                       "kind": "raw_socket",
@@ -23395,7 +23486,7 @@
                 },
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}",
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET",
                   "transports": [
                     {
                       "kind": "raw_socket",
@@ -23459,7 +23550,7 @@
                 },
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}",
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET",
                   "transports": [
                     {
                       "kind": "raw_socket",
@@ -23523,7 +23614,7 @@
                 },
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}",
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET",
                   "transports": [
                     {
                       "kind": "raw_socket",
@@ -23587,7 +23678,7 @@
                 },
                 {
                   "type": "LXI raw socket",
-                  "address_format_example": "{IP_ADDRESS}",
+                  "address_format_example": "TCPIP0::{IP_ADDRESS}::{PORT}::SOCKET",
                   "transports": [
                     {
                       "kind": "raw_socket",
@@ -24211,6 +24302,9 @@
                   "transports": [
                     {
                       "kind": "vxi11"
+                    },
+                    {
+                      "kind": "hislip"
                     }
                   ]
                 }
@@ -24267,6 +24361,9 @@
                   "transports": [
                     {
                       "kind": "vxi11"
+                    },
+                    {
+                      "kind": "hislip"
                     }
                   ]
                 }
@@ -24323,6 +24420,9 @@
                   "transports": [
                     {
                       "kind": "vxi11"
+                    },
+                    {
+                      "kind": "hislip"
                     }
                   ]
                 }
@@ -24379,6 +24479,9 @@
                   "transports": [
                     {
                       "kind": "vxi11"
+                    },
+                    {
+                      "kind": "hislip"
                     }
                   ]
                 }
@@ -24435,6 +24538,9 @@
                   "transports": [
                     {
                       "kind": "vxi11"
+                    },
+                    {
+                      "kind": "hislip"
                     }
                   ]
                 }
@@ -24491,6 +24597,9 @@
                   "transports": [
                     {
                       "kind": "vxi11"
+                    },
+                    {
+                      "kind": "hislip"
                     }
                   ]
                 }
@@ -24547,6 +24656,13 @@
                   "transports": [
                     {
                       "kind": "vxi11"
+                    },
+                    {
+                      "kind": "hislip"
+                    },
+                    {
+                      "kind": "raw_socket",
+                      "port": 5025
                     }
                   ]
                 }
@@ -24596,6 +24712,13 @@
                   "transports": [
                     {
                       "kind": "vxi11"
+                    },
+                    {
+                      "kind": "hislip"
+                    },
+                    {
+                      "kind": "raw_socket",
+                      "port": 5025
                     }
                   ]
                 }
@@ -24645,6 +24768,13 @@
                   "transports": [
                     {
                       "kind": "vxi11"
+                    },
+                    {
+                      "kind": "hislip"
+                    },
+                    {
+                      "kind": "raw_socket",
+                      "port": 5025
                     }
                   ]
                 }
@@ -24694,6 +24824,13 @@
                   "transports": [
                     {
                       "kind": "vxi11"
+                    },
+                    {
+                      "kind": "hislip"
+                    },
+                    {
+                      "kind": "raw_socket",
+                      "port": 5025
                     }
                   ]
                 }
@@ -24743,6 +24880,13 @@
                   "transports": [
                     {
                       "kind": "vxi11"
+                    },
+                    {
+                      "kind": "hislip"
+                    },
+                    {
+                      "kind": "raw_socket",
+                      "port": 5025
                     }
                   ]
                 }
@@ -24792,6 +24936,13 @@
                   "transports": [
                     {
                       "kind": "vxi11"
+                    },
+                    {
+                      "kind": "hislip"
+                    },
+                    {
+                      "kind": "raw_socket",
+                      "port": 5025
                     }
                   ]
                 }
@@ -24842,6 +24993,13 @@
                   "transports": [
                     {
                       "kind": "vxi11"
+                    },
+                    {
+                      "kind": "hislip"
+                    },
+                    {
+                      "kind": "raw_socket",
+                      "port": 5025
                     }
                   ]
                 }
@@ -24892,6 +25050,13 @@
                   "transports": [
                     {
                       "kind": "vxi11"
+                    },
+                    {
+                      "kind": "hislip"
+                    },
+                    {
+                      "kind": "raw_socket",
+                      "port": 5025
                     }
                   ]
                 }
@@ -24942,6 +25107,13 @@
                   "transports": [
                     {
                       "kind": "vxi11"
+                    },
+                    {
+                      "kind": "hislip"
+                    },
+                    {
+                      "kind": "raw_socket",
+                      "port": 5025
                     }
                   ]
                 }
@@ -24992,6 +25164,13 @@
                   "transports": [
                     {
                       "kind": "vxi11"
+                    },
+                    {
+                      "kind": "hislip"
+                    },
+                    {
+                      "kind": "raw_socket",
+                      "port": 5025
                     }
                   ]
                 }

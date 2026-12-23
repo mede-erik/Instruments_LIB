@@ -88,6 +88,7 @@ The tool asks for the **category**, the **model** and the **interface**, then th
 | Interface | Address example | Notes |
 |---|---|---|
 | LAN (LXI / VXI-11) | `TCPIP0::192.168.1.222::inst0::INSTR` | the instrument and the PC on the same network |
+| LAN (LXI / HiSLIP) | `TCPIP0::192.168.1.222::hislip0::INSTR` | only instruments with a HiSLIP server (port 4880): R&S ZNB, ZNL and ZNLE, Keysight DAQ970A and DAQ973A |
 | LAN raw socket | the tool asks for the host (`192.168.1.222`) and the port (default from the library, for example 5025) | |
 | USB-TMC | `USB0::<vendor>::<product>::<serial>::INSTR` | list the resources with `python3 -c "import pyvisa; print(pyvisa.ResourceManager().list_resources())"` |
 | RS-232 | VISA address of the port: `ASRL/dev/ttyUSB0::INSTR` (Linux, pyvisa-py), `ASRL3::INSTR` (Windows, NI-VISA, port number) | see below |
