@@ -167,9 +167,12 @@ Contains the physical limits of the instrument, used by the driver to validate u
   "operating_modes": ["CC", "CV", "CR", "CP"],
   "max_voltage_v": 30,
   "max_current_a": 30,
-  "max_power_w": 150
+  "max_power_w": 150,
+  "current_slew_rate_a_per_ms": 2500
 }
 ```
+
+`current_slew_rate_a_per_ms` (optional) is the fastest change of the current that the load can make, on its largest current range, from the data sheet. Leave it out when it depends on something the model does not say, such as the modules of a mainframe (Chroma 6330A).
 
 ## The `common_scpi_commands` block
 

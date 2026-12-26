@@ -19191,7 +19191,8 @@
               ],
               "max_voltage_v": 150,
               "max_current_a": 30,
-              "max_power_w": 300
+              "max_power_w": 300,
+              "current_slew_rate_a_per_ms": 2500
             },
             "scpi_commands": {},
             "experimental": true
