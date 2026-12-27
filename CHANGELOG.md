@@ -23,6 +23,7 @@ Call names are never renamed inside a major version (see `COMMAND_NAMES.md`, sec
   - `LA_WeAct_LogicAnalyzerV2` (series `WeAct_LogicAnalyzer_V2_Series`): WeAct Studio Logic Analyzer V2 (16 channels, up to 200 MHz) over USB, written from the protocol of its open source host driver (`docs/WeAct/LogicAnalyzerV2/PROTOCOL.md`).
 - New transport kind `usb` (`vendor_id`, `product_id`) in `schema/README.md`.
 - `TESTING.md`: checklist of the logic analyzers, with the throughput test of the WeAct (lossless capture up to 200 MHz).
+- `EL_Siglent_SDL1030X_E`: `current_slew_rate_a_per_ms` = 2500 (2.5 A/us on the 30 A range, data sheet DS0801X-E01F; the 5 A range is limited to 0.5 A/us). From the data sheet, not measured on the load.
 
 ### Changed
 
